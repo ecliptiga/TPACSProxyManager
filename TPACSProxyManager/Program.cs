@@ -4,6 +4,7 @@ using System.Linq;
 using System.ServiceProcess;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace TPACSProxyManager
 {
@@ -14,12 +15,18 @@ namespace TPACSProxyManager
         /// </summary>
         static void Main()
         {
-            ServiceBase[] ServicesToRun;
-            ServicesToRun = new ServiceBase[]
-            {
-                new TPACSProxyManager()
-            };
-            ServiceBase.Run(ServicesToRun);
+            //for service
+            //ServiceBase[] ServicesToRun;
+            //ServicesToRun = new ServiceBase[]
+            //{
+            //    new TPACSProxyManager()
+            //};
+            //ServiceBase.Run(ServicesToRun);
+
+            ////for testUI
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new testUI());
         }
     }
 }

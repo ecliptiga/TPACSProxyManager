@@ -12,6 +12,8 @@ namespace TPACSProxyManager
 {
     public partial class TPACSProxyManager : ServiceBase
     {
+        private Server m_server = null;
+
         public TPACSProxyManager()
         {
             InitializeComponent();
@@ -19,10 +21,18 @@ namespace TPACSProxyManager
 
         protected override void OnStart(string[] args)
         {
+            m_server = new Server(null, System.Text.Encoding.GetEncoding(874), null);
+            m_server.StartServer();
         }
 
         protected override void OnStop()
         {
+            if (m_server != null)
+            {
+                m_server.StopServer();
+                m_server.Dispose();
+                m_server = null;
+            }
         }
     }
 }

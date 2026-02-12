@@ -40,8 +40,8 @@
             // serviceInstaller
             // 
             this.serviceInstaller.Description = "TPACS Proxy Manager to Transform Incomming DICOM before sent to TPACS";
-            this.serviceInstaller.DisplayName = "TPACSProxyManager";
-            this.serviceInstaller.ServiceName = "TPACSProxyManager";
+            this.serviceInstaller.DisplayName = "TPACSProxyManager_UID";
+            this.serviceInstaller.ServiceName = "TPACSProxyManager_UID";
             this.serviceInstaller.StartType = System.ServiceProcess.ServiceStartMode.Automatic;
             // 
             // ProjectInstaller
