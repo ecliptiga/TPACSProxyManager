@@ -10,7 +10,6 @@ namespace TPACSProxyManager.Models
     {
         public string PatientID { get; set; }
         public string ForeName { get; set; }
-
         public string LastName { get; set; }
         public string AccessionNumber { get; set; }
         public string StudyDescription { get; set; }
