@@ -171,29 +171,44 @@ namespace TPACSProxyManager
 
         public DicomCStoreResponse OnCStoreRequest(DicomCStoreRequest request)
         {
+            //try
+            //{
+
+            //    string studyUID = request.Dataset.GetString(DicomTag.StudyInstanceUID);
+
+            //    string accession_num =  GetAccessionFromOracleAsync(studyUID);
+
+            //    if (accession_num != null && accession_num != string.Empty)
+            //    {
+            //        request.Dataset.AddOrUpdate(DicomTag.AccessionNumber, accession_num);
+            //    }
+
+            //    SaveDicomToDestinationPath(_outputpath, request);
+
+            //}
+            //catch (Exception ex)
+            //{
+            //    _currlog.Error("Get Charset Error: " + ex.Message);
+            //}
+
             try
             {
-               
-                string studyUID = request.Dataset.GetString(DicomTag.StudyInstanceUID);
-
-                string accession_num =  GetAccessionFromOracleAsync(studyUID);
-
-                if (accession_num != null && accession_num != string.Empty)
+                string pat_id = request.Dataset.GetString(DicomTag.PatientID);
+                if (pat_id.Length < 7)
                 {
-                    request.Dataset.AddOrUpdate(DicomTag.AccessionNumber, accession_num);
+                    pat_id = pat_id.PadLeft(7, '0');
+                    request.Dataset.AddOrUpdate(DicomTag.PatientID, pat_id);
+                    _currlog.Info($"Patient ID padded with zeros: {pat_id}");
                 }
-
-                SaveDicomToDestinationPath(_outputpath, request);
-
+                Forward_DicomDataSet(request);
             }
             catch (Exception ex)
             {
-                _currlog.Error("Get Charset Error: " + ex.Message);
+                _currlog.Error($"Patient ID padding error: {ex.Message}");
             }
 
             return new DicomCStoreResponse(request, DicomStatus.Success);
         }
-
 
         private async void Forward_DicomDataSet(DicomCStoreRequest request)
         {
