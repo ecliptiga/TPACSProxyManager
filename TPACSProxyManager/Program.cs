@@ -15,18 +15,21 @@ namespace TPACSProxyManager
         /// </summary>
         static void Main()
         {
-            //for service
-            //ServiceBase[] ServicesToRun;
-            //ServicesToRun = new ServiceBase[]
-            //{
-            //    new TPACSProxyManager()
-            //};
-            //ServiceBase.Run(ServicesToRun);
-
+#if DEBUG
             ////for testUI
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new testUI());
+
+#else
+             //for service
+            ServiceBase[] ServicesToRun;
+            ServicesToRun = new ServiceBase[]
+            {
+            new TPACSProxyManager()
+            };
+            ServiceBase.Run(ServicesToRun);
+#endif
         }
     }
 }

@@ -173,6 +173,7 @@ namespace TPACSProxyManager
         {
             try
             {
+               
                 string studyUID = request.Dataset.GetString(DicomTag.StudyInstanceUID);
 
                 string accession_num =  GetAccessionFromOracleAsync(studyUID);
@@ -214,7 +215,7 @@ namespace TPACSProxyManager
                 {
                     DicomFile dcmfile = new DicomFile(request.Dataset);
                     string filename = request.Dataset.GetString(DicomTag.SOPInstanceUID);
-                    string savefilename = Path.Combine(DestinationPath, filename, ".dcm");
+                    string savefilename = Path.Combine(DestinationPath, $"{filename}.dcm" );
                     _currlog.Debug($"Write file {savefilename}");
                     dcmfile.Save(savefilename);
                     dcmfile = null;
