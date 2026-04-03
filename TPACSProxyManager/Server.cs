@@ -12,8 +12,10 @@ using System.IO;
 using System.Reflection;
 using System.ServiceModel.Dispatcher;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using TPACSProxyManager.Models;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace TPACSProxyManager
 {
@@ -193,14 +195,36 @@ namespace TPACSProxyManager
 
             try
             {
-                string pat_id = request.Dataset.GetString(DicomTag.PatientID);
-                if (pat_id.Length < 7)
+                string pat_id = request.Dataset.GetSingleValueOrDefault<string>(DicomTag.PatientID,string.Empty);
+
+                pat_id = Regex.Replace(pat_id, @"\s+", string.Empty);
+                pat_id = pat_id.Trim('\0');
+
+                if (!string.IsNullOrEmpty(pat_id))
                 {
-                    pat_id = pat_id.PadLeft(7, '0');
-                    request.Dataset.AddOrUpdate(DicomTag.PatientID, pat_id);
-                    _currlog.Info($"Patient ID padded with zeros: {pat_id}");
+                    string byt = BitConverter.ToString(System.Text.Encoding.UTF8.GetBytes(pat_id));
+
+                    //_currlog.Debug($"missing space {byt}");
+                    _currlog.Debug($"Original Patient ID: '{pat_id}', Length: {pat_id.Length}");
+                    char pad = '0';
+                    if (pat_id.Length < 7)
+                    {
+                        pat_id = pat_id.PadLeft(7, pad);
+                        request.Dataset.AddOrUpdate(DicomTag.PatientID, pat_id);
+                        _currlog.Info($"Patient ID padded with zeros: {pat_id}");
+
+                        // Verify the update
+                        string verifyPat = request.Dataset.GetSingleValueOrDefault(DicomTag.PatientID, string.Empty);
+                        _currlog.Info($"Patient ID updated - Before: '{request.Dataset.GetSingleValueOrDefault(DicomTag.PatientID, string.Empty).Trim()}' -> After: '{verifyPat}', Length: {verifyPat.Length}");
+                    }
+                    Forward_DicomDataSet(request);
                 }
-                Forward_DicomDataSet(request);
+                else
+                {
+                    _currlog.Warn("Patient ID is null or empty");
+                }
+
+
             }
             catch (Exception ex)
             {
